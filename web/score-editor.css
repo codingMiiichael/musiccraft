@@ -1,0 +1,103 @@
+.song-import,
+.score-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 24px 0;
+  background: color-mix(in srgb, var(--card, transparent) 92%, transparent);
+}
+.song-import h3,
+.score-panel h3 {
+  margin: 0;
+}
+.song-import audio {
+  width: 100%;
+  margin: 12px 0;
+}
+.song-import audio[hidden],
+[data-song-action][hidden] {
+  display: none;
+}
+.song-import-controls,
+.song-import-actions,
+.score-heading,
+.score-pagination,
+.note-editor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.song-import-controls label,
+.note-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+}
+.song-import input,
+.score-panel select,
+.note-editor input {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: inherit;
+  border-radius: 7px;
+  padding: 9px;
+  font: inherit;
+}
+.song-import-controls input,
+.note-editor input {
+  width: 130px;
+}
+.score-heading h3 {
+  margin-right: auto;
+}
+.score-heading label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notation-preview {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #faf9f5;
+  color: #202520;
+  min-height: 100px;
+}
+.notation-preview svg {
+  display: block;
+}
+.notation-preview .helper {
+  color: #465348;
+  padding: 20px;
+}
+.piano-roll .note {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 5px;
+}
+.piano-roll .note:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.note-editor {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+@media (max-width: 650px) {
+  .song-import,
+  .score-panel {
+    padding: 14px;
+  }
+  .song-import-controls input,
+  .note-editor input {
+    width: 100px;
+  }
+}
+
+.bar-ruler > div {
+  grid-template-columns: repeat(4, 1fr);
+}

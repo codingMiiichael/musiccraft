@@ -595,7 +595,7 @@ window.MusicCraftAgent = (() => {
         if (studioPlaying) stopStudio();
         CoRemix.stop();
       }
-      document.querySelectorAll('[data-agent-output] audio').forEach((player) => {
+      document.querySelectorAll('audio').forEach((player) => {
         if (player !== event.target) player.pause();
       });
     },
@@ -613,5 +613,23 @@ window.MusicCraftAgent = (() => {
         refresh(mode);
       });
     }
-  return { panel, workspace: () => panel(activeMode), selectMode };
+  function useSource(file, duration) {
+    const state = states.restyle;
+    if (states[activeMode].busy || ['queued', 'running'].includes(state.job?.status))
+      throw Error('请等待当前改编任务完成后再加入新的音频');
+    Object.assign(state, {
+      file,
+      assetId: null,
+      plan: null,
+      job: null,
+      review: null,
+      error: '',
+      duration: Math.max(10, Math.min(60, Math.floor(duration))),
+      token: state.token + 1,
+    });
+    if (!state.instruction) state.instruction = '重新编配这段音乐，尽量保留旋律。';
+    selectMode('restyle');
+    document.getElementById('music-agent')?.scrollIntoView({ behavior: 'smooth' });
+  }
+  return { panel, workspace: () => panel(activeMode), selectMode, useSource };
 })();

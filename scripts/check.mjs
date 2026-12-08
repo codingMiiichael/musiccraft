@@ -60,6 +60,18 @@ for (const name of [
 ]) {
   await asset(name);
 }
+for (const name of [
+  'vendor/music-tools.js',
+  'vendor/pitch-worker.js',
+  'assets/basic-pitch/model.json',
+  'assets/basic-pitch/group1-shard1of1.bin',
+]) {
+  try {
+    assert.ok((await stat(join(web, name))).size > 0);
+  } catch {
+    throw Error('Missing browser music tools. Run npm ci or npm run build:music-tools: ' + name);
+  }
+}
 const score = JSON.parse(await readFile(join(web, 'assets/score.json'), 'utf8'));
 assert.ok(score.notes.length > 0 && score.tracks.length > 0);
 assert.ok(score.notes.every((note) => Number.isFinite(note.time) && note.duration > 0));

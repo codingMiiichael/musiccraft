@@ -74,7 +74,7 @@ async function remix(deferred) {
       return selector === '.remix-deck' ? root : null;
     },
     querySelectorAll(selector) {
-      return selector === '[data-agent-output] audio'
+      return ['audio', '[data-agent-output] audio'].includes(selector)
         ? [
             {
               pause() {

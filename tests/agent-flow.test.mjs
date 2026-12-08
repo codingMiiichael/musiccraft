@@ -36,6 +36,9 @@ async function frontend(t, status = 'ready', title = '') {
     MusicCatalog: { styles: [] },
     addEventListener() {},
     document: {
+      getElementById() {
+        return null;
+      },
       addEventListener(name, fn) {
         (listeners[name] ||= []).push(fn);
       },
@@ -188,4 +191,13 @@ test('optional track name is sent to the job endpoint and kept out of planning',
   assert.equal(h.calls.find((call) => call.path === '/api/jobs').body.title, '我的翻唱名字');
   assert.equal(h.calls.find((call) => call.path === '/api/plans').body.title, undefined);
   assert.match(h.html, /作品名称（可选）/);
+});
+
+test('uploaded-song restyling handoff selects the real file without submitting a paid task', async (t) => {
+  const h = await frontend(t);
+  const before = h.calls.length;
+  h.scope.MusicCraftAgent.useSource({ name: 'my-song-clip.wav' }, 20);
+  assert.equal(h.calls.length, before);
+  assert.equal(h.saved.get('musiccraft-agent-mode'), 'restyle');
+  assert.match(h.scope.MusicCraftAgent.workspace(), /my-song-clip.wav/);
 });

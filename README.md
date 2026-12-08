@@ -29,12 +29,14 @@ The Python/static option supports the prepared demo only. The project operator c
 
 ## Demo features
 
+- **Independent Favorites section:** scroll past the library to view favorites. Library and favorites update together, with separate sidebar targets and automatic scroll highlighting.
+
 - **Saved music library:** completed covers, remixes and creations appear automatically, including existing successful jobs. Filter, play, download or favorite tracks; move unwanted results to recoverable Trash. See [library persistence and deletion](docs/LIBRARY.md).
 
 - **13 listening styles:** pop, chamber classical, gentle chamber, rock, folk, jazz swing, bossa nova, funk, reggae, lo-fi hip-hop, erhu disco, circus swing, and chiptune.
 - **31 instrument sounds:** keyboards, guitars, basses, strings, winds, brass, plucked instruments, sampled erhu, and synthesized drums.
 - **Arrangement workbench:** style presets, up to eight parts, instrument audition and replacement, add/remove parts, mute, solo, volume, tempo, and transposition.
-- **MIDI tools:** import a simple melody and export the current arrangement with note events, tempo, and General MIDI program mappings.
+- **MIDI and score tools:** import up to eight MIDI parts, view a quantized staff preview, edit notes, create template remixes and export MIDI. Uploaded audio can become an experimental local Basic Pitch note draft. See [audio, MIDI and score editing](docs/SCORE_AND_IMPORT.md).
 - **Playback:** prepared audio, seeking, looping, version comparison, favorites, library search, and downloads.
 - **Personalization:** Chinese/English switching, four appearance themes, and a collapsible desktop sidebar.
 
@@ -73,7 +75,7 @@ deploy/                      Pinned GPU dependencies, model manifest and scripts
 tests/                       Node HTTP/Agent contracts and Python voice tests
 ```
 
-The application uses plain HTML, CSS, and JavaScript. There is no frontend compilation step: deploy `web/` as a static directory.
+The application uses plain HTML, CSS, and JavaScript. `npm ci` builds the pinned browser music helpers and copies the local transcription model; deploy the resulting `web/` directory. Run `npm run build:music-tools` after changing helper sources.
 
 ## Development
 
@@ -111,9 +113,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the working agreement and [docs/ARCHI
 
 **Verified singing-conversion pipeline:** a private Demucs → Seed-VC → FFmpeg worker has completed real GPU inference on an RTX 3090, including a MusicCraft backend request planned by DeepSeek. A 10-second sample completed in about 24 seconds after submission in one test. It supports source/reference uploads, clip controls, progress, cancellation, stereo mixing and five-track playback/download. The reference was an official sample; personal voice similarity and listening quality still require evaluation with the user’s recordings. This uses pretrained zero-shot conversion, with no per-user training. See [voice deployment and use](docs/VOICE_AND_MODELS.md).
 
-**Not implemented:** general-purpose transcription in the editable MIDI workbench and natural-language MIDI editing. The five bundled melody-locked remixes were produced offline with separation, transcription, and hand-written arrangement rules; see [tools/remix/](tools/remix/README.md). Prepared examples remain separate from live task results. The editable workbench does not reproduce every detail of an AI-rendered version.
+**Not implemented:** accurate full-song multi-instrument transcription and natural-language MIDI editing. Experimental local audio-to-note transcription is available, with limits described in [score editing](docs/SCORE_AND_IMPORT.md). The five bundled melody-locked remixes were produced offline with separation, transcription, and hand-written arrangement rules; see [tools/remix/](tools/remix/README.md). Prepared examples remain separate from live task results. The editable workbench does not reproduce every detail of an AI-rendered version.
 
-MIDI import targets simple melodic Type 0/1 PPQ files. General MIDI does not define an erhu program, so the erhu part uses a fiddle mapping on export; its recorded erhu sound is available inside this application. Generative covers can change melodic details. Automated audio metrics are supporting checks, not a claim of human listening approval.
+MIDI import supports Type 0/1 PPQ files with up to eight parts and 20000 notes. Variable-tempo files preserve event times but export at the current fixed tempo. General MIDI does not define an erhu program, so the erhu part uses a fiddle mapping on export; its recorded erhu sound is available inside this application. Generative covers can change melodic details. Automated audio metrics are supporting checks, not a claim of human listening approval.
 
 ## Audio and asset credits
 

@@ -11,3 +11,4 @@ logs/
 artifacts/
 __pycache__/
 .DS_Store
+/web/assets/basic-pitch/

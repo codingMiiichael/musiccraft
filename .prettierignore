@@ -9,3 +9,5 @@ modelsrc/
 web/assets/lucide.min.js
 web/assets/score.json
 legacy/
+web/vendor/
+web/assets/basic-pitch/

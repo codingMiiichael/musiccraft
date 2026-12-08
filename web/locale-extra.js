@@ -1,5 +1,79 @@
 'use strict';
 window.MusicCraftMessages = {
+  '我的音乐 · 多种可能': 'Your music \u00b7 new possibilities',
+  预制改编案例: 'Prepared arrangement examples',
+  '下方是预制对比案例，与上方上传的音频相互独立。':
+    'The prepared comparisons below are independent of your uploaded audio.',
+  '该拍号暂不支持五线谱预览，可在钢琴卷帘中编辑。':
+    'Staff preview is unavailable for this meter. Edit it in the piano roll.',
+
+  加入你自己的音乐: 'Add your own music',
+  加入我的音乐: 'Add my music',
+  '上传歌曲后，可以先转成音符草稿继续编曲，也可以交给音乐模型重新改编。':
+    'Upload audio to transcribe an editable note draft or send it to a music model for restyling.',
+  选择音频: 'Choose audio',
+  '支持浏览器可解码的音频，最大 30 MB。': 'Browser-supported audio, up to 30 MB.',
+  '片段起点（秒）': 'Clip start (seconds)',
+  '处理长度（秒）': 'Clip length (seconds)',
+  '谱面参考速度 BPM': 'Score reference tempo (BPM)',
+  转为可编辑曲谱: 'Transcribe editable score',
+  用音乐模型改编: 'Restyle with a music model',
+  取消处理: 'Cancel processing',
+  '尚未选择音频。': 'No audio selected.',
+  '音频转谱为实验功能，在本机浏览器运行。清唱、钢琴或单一乐器更可靠；完整歌曲可能混入伴奏音符，不能保证还原原曲总谱。转谱后请校对，再选择旋律声部进行 Remix。':
+    'Audio transcription is experimental and runs in this browser. Solo singing, piano or a single instrument work best. Full mixes may include accompaniment notes and will not reliably produce a full score. Check the notes, then select a melody track to remix.',
+  可编辑曲谱: 'Editable score',
+  预览声部: 'Preview track',
+  添加音符: 'Add note',
+  '还原导入的 MIDI': 'Restore imported MIDI',
+  '五线谱按八分音符量化，显示当前四小节；点击下方音符可修改音高、起点、时长或删除。导出保留实际时值。编辑后请导出 MIDI 保存。':
+    'The staff preview quantizes to eighth notes and shows four bars. Click notes below to edit pitch, timing or delete. Export preserves actual timing. Export MIDI to save your edits.',
+  上一谱页: 'Previous score page',
+  下一谱页: 'Next score page',
+  '以此声部生成 Remix': 'Remix this melody track',
+  'MIDI 音高': 'MIDI pitch',
+  '起点（拍）': 'Start (quarter-note beats)',
+  '时长（拍）': 'Duration (quarter-note beats)',
+  力度: 'Velocity',
+  保存音符: 'Save note',
+  删除音符: 'Delete note',
+  取消: 'Cancel',
+  '导入 MIDI 会保留最多 8 个声部的音符与时序；选择配器起点会用所选旋律重新生成模板伴奏。五线谱仅是量化预览，编辑和导出使用实际音符。':
+    'MIDI import preserves notes and timing for up to eight parts. Choosing a style generates template accompaniment for the selected melody. Staff notation is a quantized preview; editing and export use the actual notes.',
+  '鼓声部请使用下方钢琴卷帘编辑。': 'Edit percussion in the piano roll below.',
+  '这一页暂时无法排版，仍可在钢琴卷帘编辑和导出 MIDI。':
+    'Notation layout is unavailable for this page. You can still edit in the piano roll and export MIDI.',
+  '已导入各声部，可查看曲谱并编辑音符。':
+    'Imported all parts. You can view the score and edit notes.',
+  '已保留原始时间映射；变速 MIDI 导出时使用当前固定速度。':
+    'Original event timing is preserved. Variable-tempo MIDI exports at the current fixed tempo.',
+  没有可播放的音符: 'No playable notes',
+  请选择有旋律音符的声部: 'Select a track with melody notes',
+  请填写有效的音符参数: 'Enter valid note values',
+  请先选择自己的音频文件: 'Select your audio first',
+  '请检查片段起点、处理长度和参考速度': 'Check clip start, length and reference tempo',
+  片段起点超过音频长度: 'Clip start exceeds audio duration',
+  '所选音频片段需要至少 3 秒': 'Select at least three seconds of audio',
+  '音频已就绪，选择转谱或模型改编。': 'Audio is ready. Choose transcription or model restyling.',
+  '正在解码所选音频片段…': 'Decoding the selected audio clip\u2026',
+  '模型改编需要至少 10 秒片段；转谱可以使用 3 秒片段。':
+    'Model restyling needs at least ten seconds. Transcription supports clips from three seconds.',
+  '已送入改编工作区，确认要求后点击生成。':
+    'Added to the restyling workspace. Review your request, then generate.',
+  '音频转谱需要通过 HTTP 打开网站，请使用 npm start。':
+    'Audio transcription needs HTTP hosting. Start the app with npm start.',
+  '转谱模型加载或推理失败，请确认使用新版网页并重试。':
+    'The transcription model could not load or run. Reload the current app and retry.',
+  '识别的音符过多，请缩短片段或换用单一乐器录音':
+    'Too many notes detected. Shorten the clip or use a solo-instrument recording.',
+  '转谱完成，请在编曲区校对音符后进行 Remix。':
+    'Transcription finished. Check the notes in Arrangement before remixing.',
+  已取消处理: 'Processing canceled',
+  '没有识别到音符，请换用清唱或单一乐器录音':
+    'No notes detected. Try solo singing or a single instrument.',
+  请等待当前改编任务完成后再加入新的音频:
+    'Wait for the current restyling task before adding new audio',
+
   '作品名称（可选）': 'Track name (optional)',
   '留空自动命名，例如翻唱歌曲1': 'Leave blank for an automatic cover-song name',
   '留空自动命名，例如改编歌曲1': 'Leave blank for an automatic remix name',

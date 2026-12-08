@@ -6,8 +6,8 @@ function songWaveform(key) {
 }
 function songCaseStudy() {
   return `<section class="song-case" aria-label="真实歌曲改编对比">
-    <div class="song-case-heading"><div><p class="eyebrow">YOUR SONG. REIMAGINED.</p><h2>你喜欢的歌，换一种打开方式。</h2></div><span class="tag">同一旋律 · 六种声音</span></div>
-    <p class="song-credit"><span data-i18n-ignore>hate that i made you love me</span><span>用户提供的音乐片段 · 0:47–1:07</span></p>
+    <div class="song-case-heading"><div><p class="eyebrow">YOUR SONG. REIMAGINED.</p><h2>你喜欢的歌，换一种打开方式。</h2></div><span class="tag">我的音乐 · 多种可能</span></div>
+    ${MusicCraftSongImport.view()}<h3>预制改编案例</h3><p class="helper">下方是预制对比案例，与上方上传的音频相互独立。</p><p class="song-credit"><span data-i18n-ignore>hate that i made you love me</span><span>用户提供的音乐片段 · 0:47–1:07</span></p>
     ${CoRemix.view()}<div class="song-ab-grid">
       <article class="song-version"><div class="song-version-head"><img src="assets/cover-pop.png" alt="流行版本封面"><div><span class="song-letter">A / ORIGINAL</span><h3>先听，熟悉的声音。</h3><p>原曲片段</p></div></div>${songWaveform('song-original')}<button class="btn btn-outline song-switch" data-compare="song-original" aria-pressed="false">${icon('play')}A · 试听原曲</button></article>
       <article class="song-version song-reimagined"><div class="song-version-head"><img src="assets/cover-classical.png" alt="古典版本封面"><div><span class="song-letter">B / REIMAGINED</span><h3>再听，古典的另一面。</h3><p>钢琴逐音弹出人声的旋律，弦乐在下方衬托</p></div></div>${songWaveform('song-chamber')}<button class="btn btn-primary song-switch" data-compare="song-chamber" aria-pressed="false">${icon('play')}B · 试听古典改编</button></article>

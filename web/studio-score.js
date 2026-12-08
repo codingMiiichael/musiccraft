@@ -11,20 +11,24 @@ window.CoScore = (() => {
     [43, 47, 50],
     [48, 52, 55],
   ];
-  function arrange(melody, style, parts) {
+  function arrange(melody, style, parts, options = {}) {
+    const leadIn = options.leadIn ?? 1;
     const notes = melody.map((n) => ({ ...n, track: 0 }));
     const add = (track, pitch, b, d, v) =>
-      notes.push({ track, pitch, time: (b + 1) * beat, duration: d * beat, velocity: v });
-    const end = Math.min(128, Math.max(...melody.map((n) => (n.time + n.duration) / beat)) - 1),
+      notes.push({ track, pitch, time: (b + leadIn) * beat, duration: d * beat, velocity: v });
+    const end = Math.min(
+        128,
+        Math.max(...melody.map((n) => (n.time + n.duration) / beat)) - leadIn,
+      ),
       bars = Math.ceil(end / 4);
     const swing = ['jazz', 'circus', 'lofi'].includes(style);
     if (swing)
       notes.forEach((n) => {
-        const b = n.time / beat - 1;
+        const b = n.time / beat - leadIn;
         if (Math.abs((b % 1) - 0.5) < 0.08) n.time += 0.13 * beat;
       });
     for (let bar = 0; bar < bars; bar++) {
-      const c = chords[bar % 8],
+      const c = options.inferHarmony ? inferChord(melody, bar, leadIn) : chords[bar % 8],
         base = bar * 4;
       const seventh = bar % 8 === 3 || bar % 8 === 6 ? c[0] + 10 : c[0] + 11;
       const extended = ['jazz', 'bossa', 'lofi'].includes(style)
@@ -97,9 +101,30 @@ window.CoScore = (() => {
     }
     return notes;
   }
-  function additional(melody, index, instrument) {
+  function inferChord(melody, bar, leadIn) {
+    const weights = Array(12).fill(0);
+    for (const note of melody) {
+      const start = (bar * 4 + leadIn) * beat,
+        end = start + 4 * beat;
+      const overlap = Math.max(
+        0,
+        Math.min(end, note.time + note.duration) - Math.max(start, note.time),
+      );
+      weights[note.pitch % 12] += overlap;
+    }
+    if (!weights.some(Boolean)) return chords[bar % 8];
+    let best = null;
+    for (let root = 0; root < 12; root++)
+      for (const third of [3, 4]) {
+        const triad = [root, (root + third) % 12, (root + 7) % 12];
+        const value = triad.reduce((sum, pitch) => sum + weights[pitch], 0) + weights[root] * 0.15;
+        if (!best || value > best.value) best = { value, root, third };
+      }
+    return [48 + best.root, 48 + best.root + best.third, 48 + best.root + 7];
+  }
+  function additional(melody, index, instrument, options = {}) {
     if (instrument === 'drums')
-      return arrange(melody, 'pop', ['piano', 'strings', 'bass', 'harp', 'drums'])
+      return arrange(melody, 'pop', ['piano', 'strings', 'bass', 'harp', 'drums'], options)
         .filter((n) => n.track === 4)
         .map((n) => ({ ...n, track: index }));
     const lead = [

@@ -147,6 +147,9 @@ try {
 } catch {}
 const audio = new Audio(tracks[current].src);
 audio.preload = 'metadata';
+audio.addEventListener('play', () =>
+  document.querySelectorAll('audio').forEach((player) => player.pause()),
+);
 audio.volume = 0.7;
 const main = $('#main');
 function icons() {
@@ -163,16 +166,11 @@ function time(t) {
   if (!Number.isFinite(t)) return '0:00';
   return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 }
-let libraryFavorites = false;
 function setView(next) {
-  const target =
-    { home: 'workspace', create: 'workspace', transform: 'workspace', favorites: 'library' }[
-      next
-    ] || next;
+  const target = { home: 'workspace', create: 'workspace', transform: 'workspace' }[next] || next;
   if (next === 'create' || next === 'transform')
     MusicCraftAgent.selectMode(next === 'create' ? 'create' : 'restyle');
   if (target === 'library') {
-    libraryFavorites = next === 'favorites';
     libraryFilter = 'all';
     const section = document.querySelector('#library');
     if (section) {
@@ -184,12 +182,7 @@ function setView(next) {
   document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   document
     .querySelectorAll('.nav-item[data-view]')
-    .forEach((button) =>
-      button.classList.toggle(
-        'active',
-        button.dataset.view === next || (next !== 'favorites' && button.dataset.view === target),
-      ),
-    );
+    .forEach((button) => button.classList.toggle('active', button.dataset.view === target));
 }
 function render() {
   view = 'workspace';
@@ -197,11 +190,13 @@ function render() {
   if (document.getElementById('workspace')) {
     document.getElementById('arrange').innerHTML = CoStudio.view();
     document.getElementById('library').innerHTML = libraryView();
+    document.getElementById('favorites').innerHTML = favoritesView();
   } else main.innerHTML = homeView();
   icons();
   paintNotes();
   if ($('.remix-deck')) CoRemix.mount().catch(() => {});
   updatePlayer();
+  window.MusicCraftNavigation?.update();
 }
 function trackCard(key) {
   const t = tracks[key];
@@ -216,7 +211,7 @@ function homeView() {
     </div>
     <div class="art-record-scene" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-scene-note" data-i18n-ignore>PLAY. REIMAGINE. REPEAT.</span><div class="art-record"><div class="art-record-label"><span data-i18n-ignore>MC / SIDE A</span><span class="record-flower">✳</span><i></i><span data-i18n-ignore>ORIGINAL BY YOU</span></div></div><span class="art-record-caption" data-i18n-ignore>AN OPEN SPACE<br>FOR A NEW FREQUENCY.</span><span class="art-scene-cross">+</span></div>
     <div class="art-hero-foot"><span data-i18n-ignore>FROM AN IDEA TO A NEW FREQUENCY</span><div><span>风格重塑</span><i></i><span>个人音色</span><i></i><span>灵感作曲</span></div></div>
-    </div>${MusicCraftConnections.panel()}${MusicCraftAgent.workspace()}</section><section id="arrange" class="workspace-section">${CoStudio.view()}</section><section id="examples" class="workspace-section"><div class="section-head"><div><h2>风格试听与对比</h2><p>本区为预制试听，播放和切换风格不调用实时模型。</p></div></div>${themePlayground()}${songCaseStudy()}</section><section id="library" class="workspace-section">${libraryView()}</section>`;
+    </div>${MusicCraftConnections.panel()}${MusicCraftAgent.workspace()}</section><section id="arrange" class="workspace-section">${CoStudio.view()}</section><section id="examples" class="workspace-section"><div class="section-head"><div><h2>风格试听与对比</h2><p>本区为预制试听，播放和切换风格不调用实时模型。</p></div></div>${themePlayground()}${songCaseStudy()}</section><section id="library" class="workspace-section">${libraryView()}</section><section id="favorites" class="workspace-section">${favoritesView()}</section>`;
 }
 function showResult(key, kind) {
   musicStyleResult(key, kind);
@@ -235,7 +230,7 @@ function libraryView() {
     .filter((key) => {
       const track = tracks[key];
       if (libraryFilter === 'trash') return libraryDeleted(key);
-      if (libraryDeleted(key) || (libraryFavorites && !favorites.includes(key))) return false;
+      if (libraryDeleted(key)) return false;
       if (libraryFilter === 'mine') return track.generated;
       if (libraryFilter === 'demo') return !track.generated;
       return libraryFilter === 'all' || track.mode === libraryFilter;
@@ -251,10 +246,14 @@ function libraryView() {
     ['trash', '回收站'],
   ];
   const mine = Object.values(tracks).filter((track) => track.generated && !track.deleted).length;
-  return `<div class="view-title"><p class="eyebrow">YOUR LITTLE COLLECTION OF SOUNDS</p><h1>${libraryFavorites ? '喜欢的声音，留在这里。' : '每个版本，都值得听见。'}</h1><p>${libraryFavorites ? '点击播放器或列表中的爱心，把喜欢的版本收藏起来。' : '翻唱、改编和创作完成后自动入库，随时试听、收藏或下载。'}</p></div>
+  return `<div class="view-title"><p class="eyebrow">YOUR LITTLE COLLECTION OF SOUNDS</p><h1>每个版本，都值得听见。</h1><p>翻唱、改编和创作完成后自动入库，随时试听、收藏或下载。</p></div>
     <div class="library-toolbar"><label class="search">${icon('search')}<input id="library-search" aria-label="搜索作品" placeholder="搜索作品、风格…" value="${libraryHTML(libraryQuery)}"></label><label class="library-filter"><span>查看</span><select id="library-filter" aria-label="作品分类">${filters.map(([id, label]) => `<option value="${id}" ${id === libraryFilter ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="icon-btn" data-library-refresh aria-label="刷新作品库">${icon('refresh-cw')}</button><span class="count"><span>${all.length}</span> <span>个版本</span> · <span>${mine}</span> <span>个我的作品</span></span></div>
     ${MusicCraftLibrary.error ? `<p class="library-note" role="status">${libraryHTML(MusicCraftLibrary.error)}</p>` : ''}
-    <div class="track-list" id="track-list">${all.length ? all.map(trackRow).join('') : `<div class="empty-library">${libraryFilter === 'trash' ? '回收站是空的。' : libraryFavorites ? '还没有收藏。去试听一首喜欢的音乐吧。' : '这里还没有作品，生成完成后会自动出现在这里。'}</div>`}</div><p class="compare-note">${icon('info')}<span>我的作品保存在本机项目中；收藏和预制示例的隐藏状态保存在此浏览器。删除的作品可在回收站恢复。</span></p>`;
+    <div class="track-list" id="track-list">${all.length ? all.map(trackRow).join('') : `<div class="empty-library">${libraryFilter === 'trash' ? '回收站是空的。' : '这里还没有作品，生成完成后会自动出现在这里。'}</div>`}</div><p class="compare-note">${icon('info')}<span>我的作品保存在本机项目中；收藏和预制示例的隐藏状态保存在此浏览器。删除的作品可在回收站恢复。</span></p>`;
+}
+function favoritesView() {
+  const saved = favorites.filter((key) => tracks[key] && !libraryDeleted(key));
+  return `<div class="view-title"><p class="eyebrow" data-i18n-ignore>YOUR FAVORITE SOUNDS</p><h1>我的收藏</h1><p>点击播放器或列表中的爱心，把喜欢的版本收藏起来。</p></div><div class="library-toolbar"><span class="count"><span>${saved.length}</span> <span>个版本</span></span></div><div class="track-list" id="favorites-track-list">${saved.length ? saved.map(trackRow).join('') : '<div class="empty-library">还没有收藏。去试听一首喜欢的音乐吧。</div>'}</div>`;
 }
 function trackRow(key) {
   const t = tracks[key],
@@ -276,6 +275,8 @@ function refreshLibraryView() {
   if (!section) return;
   const focused = document.activeElement?.id === 'library-search';
   section.innerHTML = libraryView();
+  const savedSection = document.getElementById('favorites');
+  if (savedSection) savedSection.innerHTML = favoritesView();
   icons();
   applyLibrarySearch();
   if (focused) section.querySelector('#library-search')?.focus();
@@ -380,11 +381,7 @@ function saveFavorite(key) {
   try {
     localStorage.setItem('coarrange-favorites', JSON.stringify(favorites));
   } catch {}
-  const library = document.getElementById('library');
-  if (library) {
-    library.innerHTML = libraryView();
-    icons();
-  }
+  refreshLibraryView();
   updatePlayer();
   toast(favorites.includes(key) ? '已加入收藏' : '已取消收藏');
 }
@@ -853,7 +850,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'audio-upload') handleAudio(e.target.files[0]);
   if (e.target.id === 'midi-upload') handleMidi(e.target.files[0]);
   if (e.target.id === 'studio-bpm') {
-    bpm = Math.max(50, Math.min(180, +e.target.value || 108));
+    bpm = Math.max(20, Math.min(300, +e.target.value || 108));
     e.target.value = bpm;
     restartStudio();
   }
@@ -925,10 +922,7 @@ audio.addEventListener('ended', updatePlayer);
 audio.addEventListener('error', () => toast('这个音频无法播放，请尝试其他格式或内置样例。'));
 window.addEventListener('hashchange', () => {
   const next = location.hash.slice(1) || 'workspace';
-  const target =
-    { home: 'workspace', create: 'workspace', transform: 'workspace', favorites: 'library' }[
-      next
-    ] || next;
+  const target = { home: 'workspace', create: 'workspace', transform: 'workspace' }[next] || next;
   document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 const initialSection = location.hash.slice(1) || 'workspace';
@@ -951,3 +945,5 @@ document.addEventListener('keydown', (event) => {
     document.querySelector('[data-library-save-name]:not(:disabled)')?.click();
   }
 });
+
+MusicCraftNavigation.start();
